@@ -1,0 +1,23 @@
+# Byte-compiled / caches
+__pycache__/
+.venv/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+dist/
+build/
+
+# Large model weights & C++ binaries (uploaded to Hugging Face Hub instead of GitHub)
+*.gguf
+*.gguf_file
+*.safetensors
+models/
+bin/
+build_llama_cpp/
+artifacts/*/peft_adapter/
+artifacts/*/checkpoints/
+artifacts/*/lora_gguf/*.gguf
+artifacts/*/lora_gguf/tokenizer.json
+
+# Large processed SFT JSONLs (reproducible via scripts/prepare_online_datasets.py)
+data/processed/*.jsonl

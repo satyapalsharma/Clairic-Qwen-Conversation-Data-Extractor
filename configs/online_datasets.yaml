@@ -1,0 +1,80 @@
+# Verified Public Hugging Face Datasets for Multilingual Contact-Center Extraction
+# Live-verified schemas across English (en), Spanish (es), Hinglish (hi_latn), and Hindi Devanagari (hi)
+
+datasets:
+  # 1. Multi-Turn E-Commerce Customer-Agent Chat Logs with Issue Category, Sub-Category & Sentiment
+  nebulabyte_ecommerce_en:
+    hf_repo: "NebulaByte/E-Commerce_Customer_Support_Conversations"
+    split: "train"
+    adapter: "dialogue_text"
+    default_language: "en"
+    max_samples: 400
+    modality: "multi_turn_chat"
+    notes: "Columns: conversation, issue_area, issue_category, issue_sub_category, customer_sentiment."
+
+  # 2. Multi-Turn Row-Grouped Customer Support Conversations (SaaS, Travel, E-Commerce, Multilingual)
+  strova_multi_turn:
+    hf_repo: "strova-ai/customer_support_conversations_dataset"
+    split: "train"
+    load_parquet_direct: true
+    adapter: "grouped_turns"
+    default_language: "en"
+    max_samples: 400
+    modality: "multi_turn_chat"
+    notes: "Parquet columns: conv_id, turn_index, role, text, language, overall_sentiment, outcome, primary_intent."
+
+  # 3. Spanish Customer Support Intent & Response Dataset
+  bitext_spanish_es:
+    hf_repo: "Faramir/Bitext-customer-support-llm-chatbot-training-dataset-spanish"
+    split: "train"
+    adapter: "bitext_pair"
+    default_language: "es"
+    max_samples: 400
+    modality: "support_intent_pairs"
+    notes: "Columns: instruction, response, category, intent, flags."
+
+  # 4. Code-Mixed English + Hinglish Call-Center Transcripts (with turn timestamps, intent & sentiment!)
+  datadhara_call_center_hinglish:
+    hf_repo: "datadhara/call-centre-transcripts-sample"
+    split: "train"
+    load_parquet_direct: true
+    adapter: "grouped_turns"
+    default_language: "hi_latn"
+    max_samples: 400
+    modality: "code_mixed_call_transcripts"
+    notes: "Columns: call_id, turn, speaker, start_s, end_s, language, text, intent, sentiment."
+
+  # 5. Colloquial Roman Hinglish Multi-Turn Call & Service Conversations
+  colloquial_hinglish:
+    hf_repo: "ankitdhiman/colloquial-hinglish-conversations"
+    split: "train"
+    adapter: "generic_messages"
+    default_language: "hi_latn"
+    max_samples: 400
+    modality: "hinglish_multi_turn"
+    notes: "Column `messages` contains stringified Python list of multi-turn user/assistant call utterances."
+
+  # 6. Devanagari Hindi Intent & Support Assistant Interactions
+  hindi_alpaca_deva:
+    hf_repo: "FreedomIntelligence/alpaca-gpt4-hindi"
+    split: "train"
+    adapter: "generic_messages"
+    default_language: "hi"
+    max_samples: 300
+    modality: "hindi_devanagari_dialogue"
+    notes: "Devanagari Hindi conversations (`conversations` human/gpt turns)."
+
+  # 7. Real-World PII-Redacted Multi-Accent Call Center ASR Scripts
+  aixblock_call_center_en:
+    hf_repo: "AIxBlock/92k-real-world-call-center-scripts-english"
+    split: "train"
+    adapter: "asr_words_or_text"
+    default_language: "en"
+    max_samples: 300
+    modality: "real_asr_call_transcripts"
+    notes: "Columns: text, words (with start/end/speaker), audio_duration, redacted_pii_policies."
+
+distillation:
+  target_null_hold_ratio: 0.45
+  target_null_escalation_ratio: 0.65
+  synthesize_multilingual_expansions: true

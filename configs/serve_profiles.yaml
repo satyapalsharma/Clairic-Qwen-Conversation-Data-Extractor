@@ -1,0 +1,54 @@
+# Production Inference Profiles for Qwen4-35B-A3B with 20B N-gram (PLE/Engram) Offloaded to Host RAM
+# Architecture: Single Transcript Prefill + 6 Parallel Autoregressive Slots + GBNF Schema + First-Token p_null Logprobs
+
+profiles:
+  nvidia_l4_24gb:
+    gpu_vram_gb: 24
+    recommended_host_ram_gb: 32
+    backend: "llama_server"
+    gguf_quant: "UD-Q4_K_XL or Q4_K_M (~19.2 GB MoE backbone)"
+    strip_vision_mmproj: true
+    ngram_offload_flags:
+      - "--load-mode mmap"
+      - "--lazy-mode on"
+      - "-ot per_layer_token_embd=CPU"
+    gpu_layers: 99               # All 40 hybrid Gated-DeltaNet/QSA + MoE layers fit in 24GB VRAM!
+    parallel_slots: 6            # Concurrent slot channels sharing cached transcript prefix
+    ctx_size_total: 32768        # Shared across parallel slots via --cache-reuse 64
+    flash_attn: true
+    expected_slot_latency_ms: "140-290ms (after single transcript prefill)"
+
+  nvidia_t4_16gb_pure_gpu_3bit:
+    gpu_vram_gb: 16
+    recommended_host_ram_gb: 32
+    backend: "llama_server"
+    gguf_quant: "UD-IQ3_M or Q3_K_S (~13.8 GB MoE backbone)"
+    strip_vision_mmproj: true
+    ngram_offload_flags:
+      - "--load-mode mmap"
+      - "--lazy-mode on"
+      - "-ot per_layer_token_embd=CPU"
+    gpu_layers: 99               # Fits 100% of active MoE backbone in 16GB T4 VRAM at 3-bit!
+    parallel_slots: 6
+    ctx_size_total: 16384
+    flash_attn: false            # T4 is Turing SM75 (use standard FP16 KV cache)
+    expected_slot_latency_ms: "220-450ms"
+
+  nvidia_t4_16gb_hybrid_q4:
+    gpu_vram_gb: 16
+    recommended_host_ram_gb: 48
+    backend: "llama_server"
+    gguf_quant: "UD-Q4_K_XL or Q4_K_M"
+    strip_vision_mmproj: true
+    ngram_offload_flags:
+      - "--load-mode mmap"
+      - "--lazy-mode on"
+      - "-ot per_layer_token_embd=CPU"
+      # Offload ONLY layers 24..39 sparse routed FFN experts to CPU RAM (only 8/256 experts read per token!)
+      # Keeps all 40 attention/DeltaNet layers + layers 0..23 MoE experts in 16GB T4 VRAM!
+      - "-ot blk\\.(2[4-9]|3[0-9])\\.ffn_.*_exps=CPU"
+    gpu_layers: 99
+    parallel_slots: 6
+    ctx_size_total: 16384
+    flash_attn: false
+    expected_slot_latency_ms: "380-680ms (higher 4-bit precision for subtle Hinglish/Spanish nuances)"

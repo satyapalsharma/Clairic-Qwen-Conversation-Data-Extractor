@@ -1,0 +1,38 @@
+{
+  "intent_hierarchy": {
+    "slot_name": "intent_hierarchy",
+    "null_temperature": 1.0,
+    "null_bias": 0.0,
+    "confidence_temperature": 2.56112
+  },
+  "escalation_reasons": {
+    "slot_name": "escalation_reasons",
+    "null_temperature": 0.13534,
+    "null_bias": 1.5,
+    "confidence_temperature": 0.13534
+  },
+  "hold_reasons": {
+    "slot_name": "hold_reasons",
+    "null_temperature": 0.24817,
+    "null_bias": 1.5,
+    "confidence_temperature": 0.24596
+  },
+  "resolution_status": {
+    "slot_name": "resolution_status",
+    "null_temperature": 1.0,
+    "null_bias": 0.0,
+    "confidence_temperature": 2.33101
+  },
+  "resolution_summary": {
+    "slot_name": "resolution_summary",
+    "null_temperature": 0.48858,
+    "null_bias": 1e-05,
+    "confidence_temperature": 0.22587
+  },
+  "language_and_sentiment": {
+    "slot_name": "language_and_sentiment",
+    "null_temperature": 1.0,
+    "null_bias": 0.0,
+    "confidence_temperature": 1.79276
+  }
+}

@@ -1,0 +1,31 @@
+# Alternative Training Profile: ModelScope ms-swift Native Qwen4-MoE SFT
+# Best when running on Colab G4 (96GB) / A100 (80GB) with native HF weights + BNB 4-bit
+
+model_id: "Qwen/Qwen4-35B-A3B"
+model_type: "qwen4_moe"
+train_type: "lora"
+quant_bits: 4
+quant_method: "bnb"
+bnb_4bit_compute_dtype: "bfloat16"
+bnb_4bit_quant_type: "nf4"
+
+# Freeze Vision Encoder, Multi-Token Prediction draft head, and 20B Per-Layer N-gram Embedding table
+freeze_vit: true
+freeze_aligner: true
+freeze_parameters:
+  - "per_layer_token_embd"
+  - "engram"
+  - "mtp"
+
+lora_rank: 16
+lora_alpha: 32
+target_modules: "all-linear"
+
+max_length: 8192
+per_device_train_batch_size: 1
+gradient_accumulation_steps: 16
+learning_rate: 1.0e-4
+num_train_epochs: 2
+warmup_ratio: 0.05
+gradient_checkpointing: true
+loss_scale: "default"            # Computes loss strictly on assistant slot tokens

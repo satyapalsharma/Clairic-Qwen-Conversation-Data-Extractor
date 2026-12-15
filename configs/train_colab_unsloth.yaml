@@ -1,0 +1,77 @@
+# Google Colab Full-Epoch Training Profile: Unsloth Packed-GGUF QLoRA for Qwen4-35B-A3B
+# Verified against `unsloth/Qwen4-35B-A3B-GGUF` exact shard layout:
+#   Shard 00001-of-00002 = 35B MoE + Hybrid Gated-DeltaNet/QSA Backbone
+#   Shard 00002-of-00002 = 10.73 GB (IQ4_NL) 20B Engram / Per-Layer N-gram Table (mmap'd via disk/RAM!)
+
+model:
+  hf_gguf_repo: "unsloth/Qwen4-35B-A3B-GGUF"
+  gguf_file_g4_96gb: "UD-Q4_K_XL/Qwen4-35B-A3B-UD-Q4_K_XL-00001-of-00002.gguf"   # 23.02 GB + 10.73 GB engram
+  gguf_file_a100_80gb: "UD-Q4_K_XL/Qwen4-35B-A3B-UD-Q4_K_XL-00001-of-00002.gguf" # 23.02 GB + 10.73 GB engram
+  gguf_file_a100_40gb: "UD-IQ4_XS/Qwen4-35B-A3B-UD-IQ4_XS-00001-of-00002.gguf"   # 19.11 GB + 10.73 GB engram
+  gguf_file_l4_24gb: "UD-IQ3_XXS/Qwen4-35B-A3B-UD-IQ3_XXS-00001-of-00002.gguf"   # 16.03 GB + 10.73 GB engram
+  gguf_file_t4_16gb: "UD-IQ2_XXS/Qwen4-35B-A3B-UD-IQ2_XXS-00001-of-00002.gguf"   # 11.06 GB + 10.73 GB engram
+  gguf_packed: true
+  offload_layers: "auto"         # Streams 10.73 GB Engram N-gram shard (& spilled layers if <40GB VRAM) via mmap/RAM
+  reasoning_effort: "off"        # System-One extraction mode: strictly disables <think> CoT generation
+
+lora:
+  r: 16
+  lora_alpha: 32
+  lora_dropout: 0.0
+  bias: "none"
+  use_gradient_checkpointing: "unsloth"
+  target_modules:
+    - "q_proj"
+    - "k_proj"
+    - "v_proj"
+    - "o_proj"
+    - "gate_proj"
+    - "up_proj"
+    - "down_proj"
+
+hardware_profiles:
+  colab_g4_blackwell_96gb:
+    max_seq_length: 8192
+    per_device_train_batch_size: 8
+    gradient_accumulation_steps: 2
+    bf16: true
+    optim: "adamw_8bit"
+  colab_a100_80gb:
+    max_seq_length: 6144
+    per_device_train_batch_size: 6
+    gradient_accumulation_steps: 3
+    bf16: true
+    optim: "adamw_8bit"
+  colab_a100_40gb:
+    max_seq_length: 4096
+    per_device_train_batch_size: 4
+    gradient_accumulation_steps: 4
+    bf16: true
+    optim: "paged_adamw_8bit"
+  colab_l4_24gb:
+    max_seq_length: 2816
+    per_device_train_batch_size: 3
+    gradient_accumulation_steps: 4
+    bf16: true
+    optim: "paged_adamw_8bit"
+  colab_t4_16gb:
+    max_seq_length: 1536
+    per_device_train_batch_size: 2
+    gradient_accumulation_steps: 8
+    bf16: false
+    fp16: true
+    optim: "paged_adamw_8bit"
+
+training:
+  learning_rate: 2.0e-4
+  lr_scheduler_type: "cosine"
+  warmup_ratio: 0.05
+  num_train_epochs: 1.0
+  weight_decay: 0.01
+  train_on_responses_only: true  # Zero loss on long transcript prefix; loss computed ONLY on slot tokens!
+  seed: 3407
+
+export:
+  save_lora_gguf: true
+  merged_quant_l4_24gb: "q4_k_s"
+  merged_quant_t4_16gb: "q2_k"

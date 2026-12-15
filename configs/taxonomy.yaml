@@ -1,0 +1,95 @@
+# Hierarchical Contact-Center Extraction Taxonomy
+# Supports multilingual transcripts: English (en), Hindi Devanagari (hi), Hinglish (hi_latn), Spanish (es)
+version: "1.0"
+
+supported_languages:
+  - en       # English
+  - hi       # Hindi (Devanagari)
+  - hi_latn  # Hinglish (Romanized Hindi + English code-mixed)
+  - es       # Spanish (Español)
+  - mixed    # Multi-language switch within same session (e.g. EN <-> ES or HI <-> Hinglish)
+
+# Slot 1: Coupled intent::sub_intent hierarchy (prevents cross-slot taxonomy mismatch)
+intents:
+  billing_and_payments:
+    - double_charge
+    - refund_delayed
+    - unrecognized_charge
+    - invoice_or_receipt_request
+    - payment_failed
+    - EMI_or_installment_issue
+  account_and_kyc:
+    - kyc_verification_pending
+    - login_or_otp_failure
+    - account_locked_or_suspended
+    - profile_or_contact_update
+    - password_or_pin_reset
+  order_and_delivery:
+    - delivery_delayed
+    - wrong_or_damaged_item
+    - cancellation_request
+    - return_pickup_pending
+    - address_or_slot_change
+  technical_support:
+    - service_outage_or_downtime
+    - app_crash_or_bug
+    - connectivity_or_speed_issue
+    - device_or_hardware_fault
+    - feature_configuration_help
+  subscription_and_plan:
+    - plan_upgrade_or_downgrade
+    - auto_renewal_cancellation
+    - promo_or_coupon_not_applied
+    - retention_or_churn_intent
+  general_inquiry:
+    - policy_or_terms_clarification
+    - status_check_only
+    - feedback_or_compliment
+  other:
+    - unmapped_intent
+
+# Slot 2: Nullable multi-label escalation reasons (anchored to turn IDs e.g. @T14)
+# Note: Threats that were successfully de-escalated by the agent without transfer/ticket escalation
+# should either be NULL (with high p_null) or tagged only if actual escalation occurred, per rubric.
+escalation_reasons:
+  - customer_requested_supervisor      # Explicit ask for manager/senior/supervisor ("supervisor se baat karao", "quiero hablar con un supervisor")
+  - agent_policy_or_authority_limit    # Refund/waiver exceeds L1 cap requiring L2/manager approval
+  - unresolved_repeat_contact          # Customer contacted 2+ times previously without resolution
+  - technical_l2_engineering_handoff   # Backend/engineering bug requiring L2/L3 specialist transfer
+  - compliance_legal_or_fraud_risk     # Regulatory complaint, chargeback threat, fraud/security lock
+  - language_or_skill_transfer         # Transferred due to language mismatch (e.g., EN queue -> ES queue)
+  - abusive_or_hostile_interaction     # Severe abuse triggering mandatory escalation protocol
+
+# Slot 3: Nullable multi-event hold reasons (anchored to turn IDs e.g. @T06)
+# Note: Casual conversational fillers ("ek second rukiye", "un segundito", "give me just a sec")
+# with immediate response are NOT holds -> must output NULL!
+hold_reasons:
+  - crm_or_account_lookup              # Checking order, transaction, ledger, or customer profile tools
+  - policy_or_sop_verification         # Reading knowledge base / SOP rules
+  - supervisor_or_sme_consultation     # Consulting floor support / senior agent while customer waits
+  - backend_tool_latency_or_outage     # Slow internal dashboard / system freeze
+  - outbound_verification_check        # Contacting courier, bank gateway, or warehouse while on hold
+  - unexplained_long_hold_or_dead_air  # Customer placed on hold / silence > threshold without stated reason
+
+# Slot 4: Single-token resolution status enum
+resolution_statuses:
+  - resolved
+  - partially_resolved
+  - unresolved
+  - escalated_pending
+  - callback_or_followup_scheduled
+  - customer_disconnected_or_dropped
+
+# Slot 5: Customer sentiment trajectory enum
+sentiment_trajectories:
+  - frustrated_to_satisfied
+  - remained_frustrated
+  - neutral_throughout
+  - positive_throughout
+  - neutral_to_frustrated
+
+# Clairic Null-Gate & Routing Thresholds
+thresholds:
+  default_null_threshold: 0.50         # If calibrated p_null >= 0.50, value resolves to null (guess preserved)
+  human_review_confidence_min: 0.72    # Route transcript to human QA queue if any core slot confidence < 0.72
+  max_resolution_summary_tokens: 32

@@ -1,0 +1,507 @@
+{
+  "training_metrics": {
+    "hardware_profile": "colab_l4_24gb",
+    "gpu_name": "NVIDIA L4",
+    "gguf_file": "UD-IQ3_XXS/Qwen4-35B-A3B-UD-IQ3_XXS-00001-of-00002.gguf",
+    "peak_vram_allocated_gb": 17.947,
+    "train_runtime_sec": 5978.97,
+    "final_train_loss": 0.16217692266811023,
+    "log_history": [
+      {
+        "loss": 1.7390657424926759,
+        "grad_norm": 3.250131130218506,
+        "learning_rate": 0.00012857142857142858,
+        "epoch": 0.03636363636363636,
+        "step": 10
+      },
+      {
+        "loss": 0.6151468753814697,
+        "grad_norm": 1.231467366218567,
+        "learning_rate": 0.00019981895036562622,
+        "epoch": 0.07272727272727272,
+        "step": 20
+      },
+      {
+        "loss": 0.22001612186431885,
+        "grad_norm": 1.8760416507720947,
+        "learning_rate": 0.00019837448439320027,
+        "epoch": 0.10909090909090909,
+        "step": 30
+      },
+      {
+        "loss": 0.15789427757263183,
+        "grad_norm": 0.727114737033844,
+        "learning_rate": 0.00019550645511199957,
+        "epoch": 0.14545454545454545,
+        "step": 40
+      },
+      {
+        "loss": 0.10114977359771729,
+        "grad_norm": 0.4092923700809479,
+        "learning_rate": 0.00019125636536982432,
+        "epoch": 0.18181818181818182,
+        "step": 50
+      },
+      {
+        "loss": 0.12499268054962158,
+        "grad_norm": 0.34329304099082947,
+        "learning_rate": 0.00018568571761675893,
+        "epoch": 0.21818181818181817,
+        "step": 60
+      },
+      {
+        "loss": 0.09728067517280578,
+        "grad_norm": 0.1958354413509369,
+        "learning_rate": 0.00017887512391187831,
+        "epoch": 0.2545454545454545,
+        "step": 70
+      },
+      {
+        "loss": 0.10840564966201782,
+        "grad_norm": 1.009366750717163,
+        "learning_rate": 0.00017092313939749446,
+        "epoch": 0.2909090909090909,
+        "step": 80
+      },
+      {
+        "loss": 0.09995808005332947,
+        "grad_norm": 0.20962116122245789,
+        "learning_rate": 0.0001619448361215723,
+        "epoch": 0.32727272727272727,
+        "step": 90
+      },
+      {
+        "loss": 0.09171980619430542,
+        "grad_norm": 0.4147195816040039,
+        "learning_rate": 0.00015207013784633024,
+        "epoch": 0.36363636363636365,
+        "step": 100
+      },
+      {
+        "loss": 0.08841698169708252,
+        "grad_norm": 0.3605043590068817,
+        "learning_rate": 0.0001414419399397752,
+        "epoch": 0.4,
+        "step": 110
+      },
+      {
+        "loss": 0.06567082405090333,
+        "grad_norm": 0.2323901504278183,
+        "learning_rate": 0.00013021404155695725,
+        "epoch": 0.43636363636363634,
+        "step": 120
+      },
+      {
+        "loss": 0.07982785701751709,
+        "grad_norm": 3.405972719192505,
+        "learning_rate": 0.00011854892003405798,
+        "epoch": 0.4727272727272727,
+        "step": 130
+      },
+      {
+        "loss": 0.0778495728969574,
+        "grad_norm": 0.18878017365932465,
+        "learning_rate": 0.00010661537970174118,
+        "epoch": 0.509090909090909,
+        "step": 140
+      },
+      {
+        "loss": 0.07198318839073181,
+        "grad_norm": 0.8412606716156006,
+        "learning_rate": 9.458610914145826e-05,
+        "epoch": 0.5454545454545454,
+        "step": 150
+      },
+      {
+        "loss": 0.06596307754516602,
+        "grad_norm": 0.5941112041473389,
+        "learning_rate": 8.263518223330697e-05,
+        "epoch": 0.5818181818181818,
+        "step": 160
+      },
+      {
+        "loss": 0.05743006467819214,
+        "grad_norm": 0.1664607971906662,
+        "learning_rate": 7.09355391574289e-05,
+        "epoch": 0.6181818181818182,
+        "step": 170
+      },
+      {
+        "loss": 0.050170260667800906,
+        "grad_norm": 0.17961567640304565,
+        "learning_rate": 5.965648380101916e-05,
+        "epoch": 0.6545454545454545,
+        "step": 180
+      },
+      {
+        "loss": 0.048210170865058896,
+        "grad_norm": 0.28295978903770447,
+        "learning_rate": 4.896123378561919e-05,
+        "epoch": 0.6909090909090909,
+        "step": 190
+      },
+      {
+        "loss": 0.03800182938575745,
+        "grad_norm": 0.1265706866979599,
+        "learning_rate": 3.900455856790273e-05,
+        "epoch": 0.7272727272727273,
+        "step": 200
+      },
+      {
+        "loss": 0.0647661805152893,
+        "grad_norm": 0.6185035705566406,
+        "learning_rate": 2.993053979266577e-05,
+        "epoch": 0.7636363636363637,
+        "step": 210
+      },
+      {
+        "loss": 0.05233954191207886,
+        "grad_norm": 0.2647899091243744,
+        "learning_rate": 2.1870486307636873e-05,
+        "epoch": 0.8,
+        "step": 220
+      },
+      {
+        "loss": 0.04023047685623169,
+        "grad_norm": 0.24209165573120117,
+        "learning_rate": 1.4941034011634947e-05,
+        "epoch": 0.8363636363636363,
+        "step": 230
+      },
+      {
+        "loss": 0.06088008284568787,
+        "grad_norm": 0.135547935962677,
+        "learning_rate": 9.242458032904311e-06,
+        "epoch": 0.8727272727272727,
+        "step": 240
+      },
+      {
+        "loss": 0.07558116912841797,
+        "grad_norm": 0.13999781012535095,
+        "learning_rate": 4.857221661856304e-06,
+        "epoch": 0.9090909090909091,
+        "step": 250
+      },
+      {
+        "loss": 0.06441085934638976,
+        "grad_norm": 0.18848916888237,
+        "learning_rate": 1.8487830364078862e-06,
+        "epoch": 0.9454545454545454,
+        "step": 260
+      },
+      {
+        "loss": 0.06622074842453003,
+        "grad_norm": 0.0857446938753128,
+        "learning_rate": 2.606768482050215e-07,
+        "epoch": 0.9818181818181818,
+        "step": 270
+      },
+      {
+        "train_runtime": 5978.9719,
+        "train_samples_per_second": 0.184,
+        "train_steps_per_second": 0.046,
+        "total_flos": 1.6750454694770688e+17,
+        "train_loss": 0.16217692266811023,
+        "epoch": 1.0,
+        "step": 275
+      }
+    ]
+  },
+  "calibration_summary": {
+    "intent_hierarchy": {
+      "held_out_accuracy": 0.75,
+      "held_out_exact_match": 0.75,
+      "confidence": {
+        "confidence_temperature": 2.56112,
+        "ece_before": 0.20445,
+        "ece_after": 0.09587
+      }
+    },
+    "escalation_reasons": {
+      "held_out_accuracy": 1.0,
+      "held_out_exact_match": 1.0,
+      "null_gate": {
+        "null_temperature": 0.13534,
+        "null_bias": 1.5,
+        "ece_before": 0.01096,
+        "ece_after": 0.0
+      },
+      "confidence": {
+        "confidence_temperature": 0.13534,
+        "ece_before": 0.01151,
+        "ece_after": 0.0
+      }
+    },
+    "hold_reasons": {
+      "held_out_accuracy": 1.0,
+      "held_out_exact_match": 1.0,
+      "null_gate": {
+        "null_temperature": 0.24817,
+        "null_bias": 1.5,
+        "ece_before": 0.00215,
+        "ece_after": 0.0
+      },
+      "confidence": {
+        "confidence_temperature": 0.24596,
+        "ece_before": 0.00283,
+        "ece_after": 0.0
+      }
+    },
+    "resolution_status": {
+      "held_out_accuracy": 0.75,
+      "held_out_exact_match": 0.75,
+      "confidence": {
+        "confidence_temperature": 2.33101,
+        "ece_before": 0.1961,
+        "ece_after": 0.09841
+      }
+    },
+    "resolution_summary": {
+      "held_out_accuracy": 1.0,
+      "held_out_exact_match": 0.4375,
+      "null_gate": {
+        "null_temperature": 0.48858,
+        "null_bias": 1e-05,
+        "ece_before": 0.0001,
+        "ece_after": 0.0
+      },
+      "confidence": {
+        "confidence_temperature": 0.22587,
+        "ece_before": 0.00678,
+        "ece_after": 0.0
+      }
+    },
+    "language_and_sentiment": {
+      "held_out_accuracy": 0.875,
+      "held_out_exact_match": 0.875,
+      "confidence": {
+        "confidence_temperature": 1.79276,
+        "ece_before": 0.10101,
+        "ece_after": 0.12099
+      }
+    }
+  },
+  "live_demo_extractions": {
+    "hinglish_escalation_call": {
+      "transcript_id": "hinglish_escalation_call",
+      "detected_language": {
+        "value": "hi_latn",
+        "p_null": 0.0,
+        "confidence": 0.9778,
+        "guess": null,
+        "needs_human_review": false,
+        "raw_slot_output": "hi_latn::remained_frustrated"
+      },
+      "intent_hierarchy": {
+        "value": {
+          "intent": "billing_and_payments",
+          "sub_intent": "refund_delayed"
+        },
+        "p_null": 0.0,
+        "confidence": 0.8786,
+        "guess": null,
+        "needs_human_review": false,
+        "raw_slot_output": "billing_and_payments::refund_delayed"
+      },
+      "escalation_reasons": {
+        "value": [
+          {
+            "reason": "agent_policy_or_authority_limit",
+            "turn_id": "T04",
+            "speaker": "AGENT",
+            "evidence_quote": "Hold par rehne ke liye shukriya. Refund gateway par stuck hai aur amount mere L1 manual limit se upar hai."
+          }
+        ],
+        "p_null": 0.0,
+        "confidence": 1.0,
+        "guess": null,
+        "needs_human_review": false,
+        "raw_slot_output": "VAL agent_policy_or_authority_limit@T04"
+      },
+      "hold_reasons": {
+        "value": [
+          {
+            "reason": "crm_or_account_lookup",
+            "turn_id": "T02",
+            "speaker": "AGENT",
+            "evidence_quote": "Main samajh sakta hoon. Kya main aapka order ID check karne ke liye call 1 minute hold par rakh sakta hoon?"
+          }
+        ],
+        "p_null": 0.0,
+        "confidence": 1.0,
+        "guess": null,
+        "needs_human_review": false,
+        "raw_slot_output": "VAL crm_or_account_lookup@T02"
+      },
+      "resolution_status": {
+        "value": "escalated_pending",
+        "p_null": 0.0,
+        "confidence": 0.944,
+        "guess": null,
+        "needs_human_review": false,
+        "raw_slot_output": "escalated_pending"
+      },
+      "resolution_summary": {
+        "value": "Escalated billing_and_payments (refund_delayed) due to agent_policy_or_authority_limit",
+        "p_null": 0.0,
+        "confidence": 1.0,
+        "guess": null,
+        "needs_human_review": false,
+        "raw_slot_output": "VAL Escalated billing_and_payments (refund_delayed) due to agent_policy_or_authority_limit"
+      },
+      "sentiment_trajectory": {
+        "value": "remained_frustrated",
+        "p_null": 0.0,
+        "confidence": 0.9778,
+        "guess": null,
+        "needs_human_review": false,
+        "raw_slot_output": "hi_latn::remained_frustrated"
+      },
+      "turn_count": 7,
+      "route_to_human_qa": false,
+      "qa_routing_reasons": [],
+      "latency_ms": 79535.3
+    },
+    "spanish_filler_borderline_hold": {
+      "transcript_id": "spanish_filler_borderline_hold",
+      "detected_language": {
+        "value": "es",
+        "p_null": 0.0,
+        "confidence": 0.8566,
+        "guess": null,
+        "needs_human_review": false,
+        "raw_slot_output": "es::neutral_throughout"
+      },
+      "intent_hierarchy": {
+        "value": {
+          "intent": "billing_and_payments",
+          "sub_intent": "invoice_or_receipt_request"
+        },
+        "p_null": 0.0,
+        "confidence": 0.6757,
+        "guess": null,
+        "needs_human_review": true,
+        "raw_slot_output": "billing_and_payments::invoice_or_receipt_request"
+      },
+      "escalation_reasons": {
+        "value": null,
+        "p_null": 1.0,
+        "confidence": 1.0,
+        "guess": null,
+        "needs_human_review": false,
+        "raw_slot_output": "NULL"
+      },
+      "hold_reasons": {
+        "value": null,
+        "p_null": 1.0,
+        "confidence": 1.0,
+        "guess": null,
+        "needs_human_review": false,
+        "raw_slot_output": "NULL"
+      },
+      "resolution_status": {
+        "value": "partially_resolved",
+        "p_null": 0.0,
+        "confidence": 0.775,
+        "guess": null,
+        "needs_human_review": false,
+        "raw_slot_output": "partially_resolved"
+      },
+      "resolution_summary": {
+        "value": "Manually applied 20% holiday promo (NAVIDAD20) to active subscription invoice",
+        "p_null": 0.0,
+        "confidence": 0.9975,
+        "guess": null,
+        "needs_human_review": false,
+        "raw_slot_output": "VAL Manually applied 20% holiday promo (NAVIDAD20) to active subscription invoice"
+      },
+      "sentiment_trajectory": {
+        "value": "neutral_throughout",
+        "p_null": 0.0,
+        "confidence": 0.8566,
+        "guess": null,
+        "needs_human_review": false,
+        "raw_slot_output": "es::neutral_throughout"
+      },
+      "turn_count": 3,
+      "route_to_human_qa": true,
+      "qa_routing_reasons": [
+        "intent_hierarchy (conf=0.68, p_null=0.00)"
+      ],
+      "latency_ms": 51820.02
+    },
+    "hindi_devanagari_kyc": {
+      "transcript_id": "hindi_devanagari_kyc",
+      "detected_language": {
+        "value": "hi",
+        "p_null": 0.0,
+        "confidence": 0.8531,
+        "guess": null,
+        "needs_human_review": false,
+        "raw_slot_output": "hi::neutral_throughout"
+      },
+      "intent_hierarchy": {
+        "value": {
+          "intent": "account_and_kyc",
+          "sub_intent": "kyc_verification_pending"
+        },
+        "p_null": 0.0,
+        "confidence": 0.7245,
+        "guess": null,
+        "needs_human_review": false,
+        "raw_slot_output": "account_and_kyc::kyc_verification_pending"
+      },
+      "escalation_reasons": {
+        "value": null,
+        "p_null": 1.0,
+        "confidence": 1.0,
+        "guess": null,
+        "needs_human_review": false,
+        "raw_slot_output": "NULL"
+      },
+      "hold_reasons": {
+        "value": [
+          {
+            "reason": "crm_or_account_lookup",
+            "turn_id": "T02",
+            "speaker": "AGENT",
+            "evidence_quote": "नमस्ते जी, मैं अभी आपका केवाईसी पोर्टल चेक करता हूँ, कृपया एक मिनट होल्ड पर रहें।"
+          }
+        ],
+        "p_null": 0.0,
+        "confidence": 1.0,
+        "guess": null,
+        "needs_human_review": false,
+        "raw_slot_output": "VAL crm_or_account_lookup@T02"
+      },
+      "resolution_status": {
+        "value": "partially_resolved",
+        "p_null": 0.0,
+        "confidence": 0.7464,
+        "guess": null,
+        "needs_human_review": false,
+        "raw_slot_output": "partially_resolved"
+      },
+      "resolution_summary": {
+        "value": "Manually approved KYC verification after resolving middle-name mismatch",
+        "p_null": 0.0,
+        "confidence": 0.9676,
+        "guess": null,
+        "needs_human_review": false,
+        "raw_slot_output": "VAL Manually approved KYC verification after resolving middle-name mismatch"
+      },
+      "sentiment_trajectory": {
+        "value": "neutral_throughout",
+        "p_null": 0.0,
+        "confidence": 0.8531,
+        "guess": null,
+        "needs_human_review": false,
+        "raw_slot_output": "hi::neutral_throughout"
+      },
+      "turn_count": 4,
+      "route_to_human_qa": false,
+      "qa_routing_reasons": [],
+      "latency_ms": 59473.07
+    }
+  }
+}
