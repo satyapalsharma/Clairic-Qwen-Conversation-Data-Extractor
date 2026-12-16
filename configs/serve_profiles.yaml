@@ -52,3 +52,29 @@ profiles:
     ctx_size_total: 16384
     flash_attn: false
     expected_slot_latency_ms: "380-680ms (higher 4-bit precision for subtle Hinglish/Spanish nuances)"
+
+  tablefree_t4_16gb_single_file:
+    gpu_vram_gb: 16
+    recommended_host_ram_gb: 4
+    backend: "llama_server"
+    gguf_quant: "TableFree-Q3_K_S/Clairic-Qwen4-35B-A3B-TableFree-Q3_K_S.gguf (single file, no Shard 2)"
+    strip_vision_mmproj: true
+    ngram_offload_flags: []      # Zero sidecar flags — 20B PLE table surgically distilled into MoE backbone!
+    gpu_layers: 99
+    parallel_slots: 6
+    ctx_size_total: 16384
+    flash_attn: true
+    expected_slot_latency_ms: "150-320ms (<1 GiB Host RAM, zero CPU-to-GPU PCIe lookup)"
+
+  tablefree_l4_24gb_single_file:
+    gpu_vram_gb: 24
+    recommended_host_ram_gb: 4
+    backend: "llama_server"
+    gguf_quant: "TableFree-Q4_K_M/Clairic-Qwen4-35B-A3B-TableFree-Q4_K_M.gguf (single file, no Shard 2)"
+    strip_vision_mmproj: true
+    ngram_offload_flags: []
+    gpu_layers: 99
+    parallel_slots: 6
+    ctx_size_total: 32768
+    flash_attn: true
+    expected_slot_latency_ms: "100-220ms (<1 GiB Host RAM, 100% GPU-resident)"

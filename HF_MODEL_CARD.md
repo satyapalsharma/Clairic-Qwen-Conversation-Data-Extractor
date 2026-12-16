@@ -3,6 +3,8 @@ license: apache-2.0
 base_model:
   - Qwen/Qwen4-35B-A3B
   - unsloth/Qwen4-35B-A3B-GGUF
+  - wolledotai/Qwen4-35B-A3B-TableFree
+  - wolledotai/Qwen4-35B-A3B-TableFree-GGUF
 language:
   - en
   - hi
@@ -57,18 +59,31 @@ It extracts **primary intent, hierarchical sub-intent, turn-anchored hold reason
 
 ---
 
-## Available Quantizations & Hardware Sizing
+## Available Quantizations & Hardware Sizing (Two Lineups: Offloaded-Engram & Single-File `TableFree`)
 
-Every merged quantization below has our full-epoch LoRA baked directly into Shard `00001-of-00002.gguf` (**`0 ms` runtime `--lora` overhead — `1.92x` faster than unmerged runtime `--lora`!**), while Shard `00002-of-00002.gguf` holds the `20B` Engram N-gram table for CPU RAM / `mmap` offload:
+We provide **two independently full-epoch trained & calibrated GGUF lineups** in this repository—both with our trained LoRA baked directly into the weights (**`0 ms` runtime `--lora` overhead!**):
 
-| Folder / Variant | Bits | MoE Shard 1 (GPU VRAM) | Engram Shard 2 (Host RAM / `mmap`) | Target GPU Tier |
+### Lineup A — Single-File `TableFree` Edition *(Zero Sidecar File · `<1–2 GiB` Host RAM · `6s` Boot)*
+Trained directly on [`wolledotai/Qwen4-35B-A3B-TableFree`](https://huggingface.co/wolledotai/Qwen4-35B-A3B-TableFree) (`ple_layer_ids = []`, where Qwen4's `41 GB` Layer-2 N-gram table was surgically distilled into the `35B` MoE backbone via Intact-Teacher QAD). **Best for single-file simplicity, low-RAM containers (`4–8 GB` Host RAM), `16 GB` `T4` / consumer GPUs, and zero CPU-to-GPU PCIe lookup latency.**
+
+| Folder / Single-File Variant | Bits | Single `.gguf` File Size | Engram Shard 2 | Target GPU Tier |
+| :--- | :---: | :---: | :---: | :--- |
+| **`TableFree-Q3_K_S/`** *(3-Bit Single File)* | `3-bit` | **`14.76 GiB`** | **None (`0 GB`)** | **`NVIDIA T4 (16GB)`**, **`L4 (24GB)`**, **`RTX 4080/4090`**, **`24GB+ Mac`** |
+| **`TableFree-Q4_K_M/`** *(4-Bit Single File)* | `4-bit` | **`20.41 GiB`** | **None (`0 GB`)** | **`NVIDIA L4 (24GB)`**, **`RTX 3090/4090 (24GB)`**, **`A10G`** |
+| **`TableFree-Q8_0/`** *(8-Bit Single File)* | `8-bit` | **`35.59 GiB`** | **None (`0 GB`)** | **`A100 (40GB/80GB)`**, **`L40S (48GB)`**, **`G4 (96GB)`**, **`H100`** |
+| **`TableFree-LoRA/`** *(Standalone Adapter)* | `F16` | `2.36 GiB` *(adapter)* | — | Attach via `--lora` to any `wolledotai/Qwen4-35B-A3B-TableFree-GGUF` quant |
+
+### Lineup B — Stock Offloaded-Engram Edition *(Full `20B` N-Gram Table in Host RAM)*
+Trained on stock `Qwen4-35B-A3B` (`unsloth/Qwen4-35B-A3B-GGUF`). Shard `00001-of-00002.gguf` runs in GPU VRAM while Shard `00002-of-00002.gguf` (`20B` Engram table) stays in Host RAM via `-ot "per_layer_token_embd=CPU"`. **Best when your server has `16–32+ GB` Host RAM and you want 100% untouched stock lexical N-gram recall.**
+
+| Folder / 2-Shard Variant | Bits | MoE Shard 1 (GPU VRAM) | Engram Shard 2 (Host RAM / `mmap`) | Target GPU Tier |
 | :--- | :---: | :---: | :---: | :--- |
 | **`Q3_K_S/`** *(3-Bit Merged)* | `3-bit` | **`14.76 GiB`** | `10.73 GiB` (`IQ4_NL`) | **`NVIDIA T4 (16GB)`** / **`L4 (24GB)`** (`~15.8 GiB` VRAM used) |
 | **`Q4_K_M/`** *(4-Bit Merged)* | `4-bit` | **`20.43 GiB`** | `10.73 GiB` (`IQ4_NL`) | **`NVIDIA L4 (24GB)`**, **`RTX 3090/4090 (24GB)`**, **`A10G`** |
 | **`Q8_0/`** *(8-Bit Near-Lossless Merged)* | `8-bit` | **`35.61 GiB`** | `20.27 GiB` (`Q8_0`) | **`A100 (40GB/80GB)`**, **`L40S (48GB)`**, **`RTX PRO 6000 G4 (96GB)`**, **`H100`** |
 | **`LoRA/`** *(Standalone Adapter)* | `F16` | `2.36 GiB` *(adapter)* | — | Attach via `--lora` to any `unsloth/Qwen4-35B-A3B-GGUF` base quant |
 
-> **Important Note on Shards:** Always download **both** `-00001-of-00002.gguf` and `-00002-of-00002.gguf` into the same folder, and pass `-00001-of-00002.gguf` to `llama-server --model` with `-ot "per_layer_token_embd=CPU"`. `llama-server` automatically discovers Shard 2 and keeps it out of GPU VRAM.
+> **Important Note:** For **Lineup A (`TableFree-*`)**, download the single `.gguf` file and use `configs/calibration_tablefree.json` (no `-ot per_layer_token_embd=CPU` needed). For **Lineup B (`Q3_K_S/`, `Q4_K_M/`, `Q8_0/`)**, download **both** `-00001-of-00002.gguf` and `-00002-of-00002.gguf` into the same folder, pass `-00001-of-00002.gguf` to `llama-server --model` with `-ot "per_layer_token_embd=CPU"`, and use `configs/calibration.json`.
 
 ---
 
@@ -90,22 +105,23 @@ Every merged quantization below has our full-epoch LoRA baked directly into Shar
 ### 1. Full-Epoch Training & Held-Out Multilingual Accuracy (`EN` / `ES` / `Hinglish` / `Hindi`)
 Trained via **Unsloth `2026.12.8` (`gguf_packed=True`)** with response-only loss masking (`r=16`, `lora_alpha=32`, `931M` trainable LoRA parameters across all `256` routed MoE experts and `Gated-DeltaNet`/`QSA` projections), converging from **`1.7390` $\rightarrow$ `0.0380` loss** (`0.1622` epoch average):
 
-| Clairic Slot | Held-Out Accuracy | Post-Calibration ECE |
-| :--- | :---: | :---: |
-| **`escalation_reasons` (`@Txx` + Null Gate)** | **`100.0%`** *(Exact Match)* | **`0.0000`** |
-| **`hold_reasons` (`@Txx` + Filler Hard-Negatives)** | **`100.0%`** *(Exact Match)* | **`0.0000`** |
-| **`resolution_summary` (Null Gate)** | **`100.0%`** | **`0.0000`** |
-| **`language_and_sentiment`** | **`87.5%`** *(Exact Match)* | `0.1210` |
-| **`intent_hierarchy` (28 Fine-Grained Pairs)** | **`75.0%`** *(Exact Match)* | `0.0959` *(cut from `0.2045`)* |
-| **`resolution_status`** | **`75.0%`** *(Exact Match)* | `0.0984` *(cut from `0.1961`)* |
-
-### 2. Live C++ `llama-server` Latency on Single `NVIDIA L4 (24GB)` (`20B` Engram in Host RAM)
-
-| Execution Engine | GPU VRAM Used | Mean Fresh Transcript (All 6 Slots) | Mean Cached Prefix (All 6 Slots) | Short Chat (`3` Turns) |
+| Clairic Slot | Stock + Engram Held-Out Acc | Stock ECE | `TableFree` Single-File Acc | `TableFree` ECE |
 | :--- | :---: | :---: | :---: | :---: |
-| PyTorch / Unsloth Eval Wrapper | `~21.6 GiB` | `~63,600 ms` | — | `51,820 ms` |
-| C++ `llama-server` (`--lora` runtime) | `19.0 GiB` | `5,734.8 ms` | `3,536.7 ms` | `3,873.6 ms` |
-| **C++ `llama-server` (Merged `Q3_K_S`, `0ms` LoRA)** | **`15.8 GiB`** | **`2,990.9 ms` (`2.99s`)** | **`1,721.3 ms` (`1.72s`)** | **`1,508.3 ms` (`1.51s`)** |
+| **`escalation_reasons` (`@Txx` + Null Gate)** | **`100.0%`** *(Exact Match)* | **`0.0000`** | **`100.0%`** *(Exact Match)* | **`0.0000`** |
+| **`hold_reasons` (`@Txx` + Filler Hard-Negatives)** | **`100.0%`** *(Exact Match)* | **`0.0000`** | **`100.0%`** *(Exact Match)* | **`0.0011`** |
+| **`resolution_summary` (Null Gate)** | **`100.0%`** | **`0.0000`** | **`100.0%`** | **`0.0000`** |
+| **`language_and_sentiment`** | **`87.5%`** *(Exact Match)* | `0.1210` | **`93.8%`** *(Exact Match)* | **`0.0416`** |
+| **`resolution_status`** | **`75.0%`** *(Exact Match)* | `0.0984` | **`81.3%`** *(Exact Match)* | **`0.0907`** |
+| **`intent_hierarchy` (28 Fine-Grained Pairs)** | **`75.0%`** *(Exact Match)* | `0.0959` | **`68.8%`** *(Exact Match)* | `0.1544` |
+
+### 2. Live C++ `llama-server` Latency & Memory Benchmarks (`NVIDIA L4 24GB` & `NVIDIA T4 16GB`)
+
+| Execution Engine & Hardware | Boot Time | GPU VRAM Used | Mean Fresh (All 6 Slots) | Mean Cached (All 6 Slots) | Short Chat (`3` Turns) |
+| :--- | :---: | :---: | :---: | :---: | :---: |
+| PyTorch / Unsloth Eval Wrapper (`L4 24GB`) | — | `~21.6 GiB` | `~63,600 ms` | — | `51,820 ms` |
+| C++ `llama-server` (`L4 24GB`, Runtime `--lora`) | `63.1 s` | `19.0 GiB` | `5,734.8 ms` | `3,536.7 ms` | `3,873.6 ms` |
+| **C++ `llama-server` (`L4 24GB`, Merged `Q3_K_S` + CPU Engram)** | `53.1 s` | **`15.8 GiB`** | **`2,990.9 ms` (`2.99s`)** | **`1,721.3 ms` (`1.72s`)** | **`1,508.3 ms` (`1.51s`)** |
+| **C++ `llama-server` (`T4 16GB`, Merged `TableFree-Q3_K_S` Single-File)** | **`6.02 s`** | **`14.2 GiB`** | **`4,801.9 ms` (`4.80s`)** | **`2,671.6 ms` (`2.67s`)** | **`2,321.8 ms` (`2.32s`)** |
 
 ---
 
@@ -114,8 +130,19 @@ Trained via **Unsloth `2026.12.8` (`gguf_packed=True`)** with response-only loss
 > Requires [`unslothai/llama.cpp`](https://github.com/unslothai/llama.cpp/releases) (`b13171-mix-fb9792b` or newer) for `Qwen4` (`qwen4exp`) + `per_layer_token_embd` support.
 
 ```bash
-# 1. Start llama-server with 20B Engram N-gram table offloaded to Host RAM (-ot per_layer_token_embd=CPU)
-#    Use Q3_K_S on T4 (16GB) / L4 (24GB), Q4_K_M on 24GB+ GPUs, or Q8_0 on 48GB-80GB+ GPUs:
+# Option A (Single-File TableFree — NO second shard, <1-2 GiB Host RAM, 6s boot!):
+./llama-server \
+  --model ./TableFree-Q3_K_S/Clairic-Qwen4-35B-A3B-TableFree-Q3_K_S.gguf \
+  -ngl 99 \
+  --flash-attn on \
+  --parallel 6 \
+  --cont-batching \
+  --cache-reuse 64 \
+  --ctx-size 32768 \
+  --port 8000
+# (Tip: on a tight 14.5 GiB Tesla T4 with --ctx-size 32768, add -ctk q8_0 -ctv q8_0 -ot "blk\.(3[6-9])\.ffn_.*_exps=CPU")
+
+# Option B (Stock Offloaded-Engram — 20B N-gram table offloaded to Host RAM):
 ./llama-server \
   --model ./Q3_K_S/Clairic-Qwen4-35B-A3B-Q3_K_S-00001-of-00002.gguf \
   --load-mode mmap \

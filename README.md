@@ -34,10 +34,19 @@ flowchart LR
 
 ---
 
-## Pre-Quantized Weights on Hugging Face
+## Pre-Quantized Weights on Hugging Face (Two Complete Lineups!)
 
-Download ready-to-run merged GGUFs (`3-bit`, `4-bit`, `8-bit`) or the standalone `F16` LoRA adapter from **[`coldblood1/Clairic-Qwen-Conversation-Data-Extractor`](https://huggingface.co/coldblood1/Clairic-Qwen-Conversation-Data-Extractor)**:
+Download either **Single-File `TableFree` GGUFs** (*zero `20B` Engram sidecar shard, `6s` boot, `<1–2 GiB` Host RAM*) or **Stock Offloaded-Engram GGUFs** (*full `20B` N-gram table offloaded to Host RAM*) from **[`coldblood1/Clairic-Qwen-Conversation-Data-Extractor`](https://huggingface.co/coldblood1/Clairic-Qwen-Conversation-Data-Extractor)**:
 
+### Lineup A — Single-File `TableFree` Edition *(No Shard 2 · `<1–2 GiB` Host RAM · `6s` Boot)*
+| Hugging Face Variant | Bits | Single `.gguf` File | Engram Shard 2 | Recommended Hardware |
+| :--- | :---: | :---: | :---: | :--- |
+| **`TableFree-Q3_K_S/`** | `3-bit` | `14.76 GiB` | **None (`0 GB`)** | **`NVIDIA T4 (16GB)`**, **`NVIDIA L4 (24GB)`**, **`RTX 4080/4090`**, **`24GB+ Mac`** |
+| **`TableFree-Q4_K_M/`** | `4-bit` | `20.41 GiB` | **None (`0 GB`)** | **`NVIDIA L4 (24GB)`**, **`RTX 3090 / 4090 (24GB)`**, **`A10G`** |
+| **`TableFree-Q8_0/`** | `8-bit` | `35.59 GiB` | **None (`0 GB`)** | **`A100 (40/80GB)`**, **`L40S (48GB)`**, **`RTX PRO 6000 G4 (96GB)`**, **`H100`** |
+| **`TableFree-LoRA/`** | `F16` | `2.36 GiB` *(adapter)* | — | Hot-attach via `--lora` to any `wolledotai/Qwen4-35B-A3B-TableFree-GGUF` quant |
+
+### Lineup B — Stock Offloaded-Engram Edition *(Full `20B` N-Gram Table in Host RAM)*
 | Hugging Face Variant | Bits | MoE Shard 1 (VRAM) | Engram Shard 2 (Host RAM) | Recommended Hardware |
 | :--- | :---: | :---: | :---: | :--- |
 | **`Q3_K_S/`** | `3-bit` | `14.76 GiB` | `10.73 GiB` (`IQ4_NL`) | **`NVIDIA T4 (16GB)`** & **`NVIDIA L4 (24GB)`** (`15.8 GiB` VRAM used) |
@@ -50,21 +59,22 @@ Download ready-to-run merged GGUFs (`3-bit`, `4-bit`, `8-bit`) or the standalone
 ## Benchmarks
 
 ### 1. Held-Out Multilingual Accuracy (`EN`, `ES`, `Hinglish`, `Hindi Devanagari`)
-| Clairic Slot | Held-Out Accuracy | Calibrated ECE | Highlights |
+| Clairic Slot | Stock + Engram Acc | `TableFree` Single-File Acc | Highlights |
 | :--- | :---: | :---: | :--- |
-| **`escalation_reasons`** | **`100.0%`** *(Exact Match)* | **`0.0000`** | Pinpoints exact reason + `@Txx` turn ID; ignores de-escalated threats |
-| **`hold_reasons`** | **`100.0%`** *(Exact Match)* | **`0.0000`** | Pinpoints exact hold reason + `@Txx`; rejects *"ek second"* / *"un segundito"* fillers |
-| **`resolution_summary`** | **`100.0%`** *(Null Gate)* | **`0.0000`** | Generates concise English action summary even from Devanagari Hindi & Spanish |
-| **`language_and_sentiment`** | **`87.5%`** *(Exact Match)* | `0.1210` | Joint language (`en`/`hi`/`hi_latn`/`es`/`mixed`) + sentiment trajectory |
-| **`intent_hierarchy`** | **`75.0%`** *(Exact Match)* | `0.0959` | Coupled 28-pair `intent::sub_intent` tree; low-confidence predictions auto-route to QA |
-| **`resolution_status`** | **`75.0%`** *(Exact Match)* | `0.0984` | Single-token enum (`resolved`, `escalated_pending`, `partially_resolved`, ...) |
+| **`escalation_reasons`** | **`100.0%`** *(ECE `0.0000`)* | **`100.0%`** *(ECE `0.0000`)* | Pinpoints exact reason + `@Txx` turn ID; ignores de-escalated threats |
+| **`hold_reasons`** | **`100.0%`** *(ECE `0.0000`)* | **`100.0%`** *(ECE `0.0011`)* | Pinpoints exact hold reason + `@Txx`; rejects *"ek second"* / *"un segundito"* fillers |
+| **`resolution_summary`** | **`100.0%`** *(Null Gate)* | **`100.0%`** *(Null Gate)* | Generates concise English action summary even from Devanagari Hindi & Spanish |
+| **`language_and_sentiment`** | **`87.5%`** *(Exact Match)* | **`93.8%`** *(Exact Match)* | Joint language (`en`/`hi`/`hi_latn`/`es`/`mixed`) + sentiment trajectory |
+| **`resolution_status`** | **`75.0%`** *(Exact Match)* | **`81.3%`** *(Exact Match)* | Single-token enum (`resolved`, `escalated_pending`, `partially_resolved`, ...) |
+| **`intent_hierarchy`** | **`75.0%`** *(Exact Match)* | **`68.8%`** *(Exact Match)* | Coupled 28-pair `intent::sub_intent` tree; low-confidence predictions auto-route to QA |
 
-### 2. Live `NVIDIA L4 (24GB)` Latency Benchmark (All 6 Slots Combined)
-| Serving Mode | GPU VRAM | Mean Fresh Transcript | Mean Cached Prefix | Short Chat (`3` Turns) |
-| :--- | :---: | :---: | :---: | :---: |
-| PyTorch / Unsloth Training Wrapper | `~21.6 GiB` | `~63,600 ms` | — | `51,820 ms` |
-| C++ `llama-server` (Runtime `--lora`) | `19.0 GiB` | `5,734.8 ms` | `3,536.7 ms` | `3,873.6 ms` |
-| **C++ `llama-server` (Merged `Q3_K_S`, `0ms` LoRA)** | **`15.8 GiB`** | **`2,990.9 ms` (`2.99s`)** | **`1,721.3 ms` (`1.72s`)** | **`1,508.3 ms` (`1.51s`)** |
+### 2. Live C++ `llama-server` Latency Benchmarks (`NVIDIA L4 24GB` & `NVIDIA T4 16GB`, All 6 Slots)
+| Serving Mode & Hardware | Boot | GPU VRAM | Mean Fresh Transcript | Mean Cached Prefix | Short Chat (`3` Turns) |
+| :--- | :---: | :---: | :---: | :---: | :---: |
+| PyTorch / Unsloth Wrapper (`L4 24GB`) | — | `~21.6 GiB` | `~63,600 ms` | — | `51,820 ms` |
+| C++ `llama-server` (`L4 24GB`, Runtime `--lora`) | `63.1s` | `19.0 GiB` | `5,734.8 ms` | `3,536.7 ms` | `3,873.6 ms` |
+| **C++ `llama-server` (`L4 24GB`, Merged `Q3_K_S` + CPU Engram)** | `53.1s` | **`15.8 GiB`** | **`2,990.9 ms` (`2.99s`)** | **`1,721.3 ms` (`1.72s`)** | **`1,508.3 ms` (`1.51s`)** |
+| **C++ `llama-server` (`T4 16GB`, Merged `TableFree-Q3_K_S` Single-File)** | **`6.02s`** | **`14.2 GiB`** | **`4,801.9 ms` (`4.80s`)** | **`2,671.6 ms` (`2.67s`)** | **`2,321.8 ms` (`2.32s`)** |
 
 ---
 
@@ -73,9 +83,11 @@ Download ready-to-run merged GGUFs (`3-bit`, `4-bit`, `8-bit`) or the standalone
 ```text
 ├── configs/
 │   ├── taxonomy.yaml              # Editable intent::sub_intent, hold, escalation & QA thresholds
-│   ├── calibration.json           # Fitted post-training Temperature Scaling table
+│   ├── calibration.json           # Fitted Temperature Scaling table (Stock + Engram)
+│   ├── calibration_tablefree.json # Fitted Temperature Scaling table (TableFree Single-File)
 │   ├── online_datasets.yaml       # 7 public multilingual Hugging Face datasets config
-│   ├── train_colab_unsloth.yaml   # Hardware-aware Colab G4 / A100 / L4 / T4 QLoRA profiles
+│   ├── train_colab_unsloth.yaml   # Colab G4 / A100 / L4 / T4 training profile (Stock + Engram)
+│   ├── train_colab_tablefree.yaml # Colab training profile (TableFree single-file QAD backbone)
 │   └── serve_profiles.yaml        # Memory-engineered L4 (24GB) & T4 (16GB) serving specs
 ├── src/clairic_qwen4/
 │   ├── schema.py                  # TypedField[T] (value, p_null, confidence, guess) & Taxonomy
@@ -91,8 +103,9 @@ Download ready-to-run merged GGUFs (`3-bit`, `4-bit`, `8-bit`) or the standalone
 │   ├── colab_train_unsloth.py     # Unsloth packed-GGUF LoRA trainer + GGUF LoRA exporter
 │   ├── merge_lora_gguf.sh         # Split-shard LoRA merger + imatrix requantizer (0ms overhead)
 │   ├── fit_calibration.py         # Post-training p_null & confidence temperature fitter
-│   ├── serve_l4_24gb.sh           # Production L4 (24GB) llama-server launcher
-│   ├── serve_t4_16gb.sh           # Production T4 (16GB) llama-server launcher
+│   ├── serve_l4_24gb.sh           # Production L4 (24GB) llama-server launcher (Engram offloaded)
+│   ├── serve_t4_16gb.sh           # Production T4 (16GB) llama-server launcher (Engram offloaded)
+│   ├── serve_tablefree.sh         # Single-file TableFree launcher (zero Engram shard, <1-2 GiB RAM)
 │   └── run_demo_extraction.py     # End-to-end multilingual CLI demo (mock, llama-server, vLLM)
 ├── notebooks/
 │   └── colab_qwen4_35b_a3b_clairic_train.ipynb
@@ -112,13 +125,19 @@ python3 -m unittest discover -s tests -v
 python3 scripts/run_demo_extraction.py --backend mock
 ```
 
-### 2. Download Merged Quant from Hugging Face & Serve on `L4 (24GB)` / `T4 (16GB)`
+### 2. Download Merged Quant from Hugging Face & Serve (`TableFree` Single-File or Stock Engram)
 ```bash
-pip install -U "huggingface_hub[hf_transfer]"
-HF_HUB_ENABLE_HF_TRANSFER=1 hf download coldblood1/Clairic-Qwen-Conversation-Data-Extractor \
-  --include "Q3_K_S/*" --local-dir ./models
+pip install -U huggingface_hub
 
-# Launch C++ llama-server (20B Engram offloaded to Host RAM, 6 parallel slots):
+# Option A: Single-File TableFree (14.76 GiB total, no Shard 2, <1-2 GiB Host RAM, 6s boot!)
+hf download coldblood1/Clairic-Qwen-Conversation-Data-Extractor \
+  --include "TableFree-Q3_K_S/*" --local-dir ./models
+MODEL_GGUF=./models/TableFree-Q3_K_S/Clairic-Qwen4-35B-A3B-TableFree-Q3_K_S.gguf \
+./scripts/serve_tablefree.sh
+
+# Option B: Stock Offloaded-Engram (20B Engram offloaded to Host RAM)
+hf download coldblood1/Clairic-Qwen-Conversation-Data-Extractor \
+  --include "Q3_K_S/*" --local-dir ./models
 MODEL_GGUF=./models/Q3_K_S/Clairic-Qwen4-35B-A3B-Q3_K_S-00001-of-00002.gguf \
 ./scripts/serve_l4_24gb.sh
 

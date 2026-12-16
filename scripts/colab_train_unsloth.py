@@ -124,12 +124,39 @@ def main() -> None:
     out_dir = Path(args.output_dir)
     out_dir.mkdir(parents=True, exist_ok=True)
 
-    # 1. Load Qwen4-35B-A3B with packed GGUF + automatic N-gram / PLE host-RAM mmap offloading
+    # 1. Load Qwen4-35B-A3B (stock split-PLE or single-file TableFree) with packed GGUF
+    load_repo = model_cfg["hf_gguf_repo"]
+    if model_cfg.get("hf_base_repo") and model_cfg.get("tokenizer_subfolder"):
+        import shutil
+        from huggingface_hub import hf_hub_download
+
+        local_stage = out_dir / "_staged_gguf_base"
+        local_stage.mkdir(parents=True, exist_ok=True)
+        base_repo = str(model_cfg["hf_base_repo"])
+        tok_sub = str(model_cfg["tokenizer_subfolder"]).strip("/")
+        print(f"[Stage] Assembling local TableFree config + fast tokenizer + GGUF in {local_stage}...", flush=True)
+        for cfg_name in ("config.json", "generation_config.json"):
+            src_p = hf_hub_download(repo_id=base_repo, filename=cfg_name)
+            shutil.copyfile(src_p, local_stage / cfg_name)
+        for tok_name in ("tokenizer.json", "tokenizer_config.json", "chat_template.jinja", "vocab.json", "merges.txt"):
+            try:
+                src_p = hf_hub_download(repo_id=base_repo, filename=f"{tok_sub}/{tok_name}")
+                shutil.copyfile(src_p, local_stage / tok_name)
+            except Exception:
+                pass
+        gguf_cached = Path(hf_hub_download(repo_id=load_repo, filename=gguf_file))
+        gguf_dest = local_stage / Path(gguf_file).name
+        if gguf_dest.exists() or gguf_dest.is_symlink():
+            gguf_dest.unlink()
+        gguf_dest.symlink_to(gguf_cached.resolve())
+        load_repo = str(local_stage)
+        gguf_file = gguf_dest.name
+
     model, tokenizer = FastLanguageModel.from_pretrained(
-        model_name=model_cfg["hf_gguf_repo"],
+        model_name=load_repo,
         gguf_file=gguf_file,
         gguf_packed=bool(model_cfg.get("gguf_packed", True)),
-        offload_layers=model_cfg.get("offload_layers", "auto"),
+        offload_layers=hw_cfg.get("offload_layers", model_cfg.get("offload_layers", "auto")),
         max_seq_length=int(hw_cfg["max_seq_length"]),
         dtype=None,
         load_in_4bit=False,
@@ -160,10 +187,17 @@ def main() -> None:
         else {"max_seq_length": int(hw_cfg["max_seq_length"])}
     )
 
+    pack_kwarg = (
+        {"packing": bool(train_cfg.get("packing", True))}
+        if "packing" in sft_sig_params
+        else {}
+    )
+
     sft_args = SFTConfig(
         output_dir=str(out_dir / "checkpoints"),
         dataset_text_field="formatted_text",
         **len_kwarg,
+        **pack_kwarg,
         per_device_train_batch_size=int(hw_cfg["per_device_train_batch_size"]),
         gradient_accumulation_steps=int(hw_cfg["gradient_accumulation_steps"]),
         learning_rate=float(train_cfg["learning_rate"]),

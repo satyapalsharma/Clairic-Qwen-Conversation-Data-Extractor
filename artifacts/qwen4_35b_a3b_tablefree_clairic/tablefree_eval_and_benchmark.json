@@ -1,0 +1,413 @@
+{
+  "variant": "Clairic-Qwen4-35B-A3B-TableFree-Q3_K_S (Single-File, Zero Engram Shard)",
+  "gpu_name": "Tesla T4",
+  "serving_mode": "t4_top4_exps_cpu",
+  "boot_sec": 6.02,
+  "gpu_vram": "14513 MiB, 15360 MiB",
+  "host_ram_rss_mib": 11554.9,
+  "single_file_size_gib": 14.76,
+  "mean_fresh_6slot_ms": 4801.89,
+  "mean_cached_6slot_ms": 2671.64,
+  "calibration_summary": {
+    "intent_hierarchy": {
+      "held_out_accuracy": 0.6875,
+      "held_out_exact_match": 0.6875,
+      "confidence": {
+        "confidence_temperature": 4.4681,
+        "ece_before": 0.26884,
+        "ece_after": 0.15439
+      }
+    },
+    "escalation_reasons": {
+      "held_out_accuracy": 1.0,
+      "held_out_exact_match": 1.0,
+      "null_gate": {
+        "null_temperature": 0.13534,
+        "null_bias": 1.5,
+        "ece_before": 0.01758,
+        "ece_after": 0.0
+      },
+      "confidence": {
+        "confidence_temperature": 0.17055,
+        "ece_before": 0.00707,
+        "ece_after": 0.0
+      }
+    },
+    "hold_reasons": {
+      "held_out_accuracy": 1.0,
+      "held_out_exact_match": 1.0,
+      "null_gate": {
+        "null_temperature": 0.13534,
+        "null_bias": 1.5,
+        "ece_before": 0.05779,
+        "ece_after": 0.0011
+      },
+      "confidence": {
+        "confidence_temperature": 0.13534,
+        "ece_before": 0.0239,
+        "ece_after": 1e-05
+      }
+    },
+    "resolution_status": {
+      "held_out_accuracy": 0.8125,
+      "held_out_exact_match": 0.8125,
+      "confidence": {
+        "confidence_temperature": 2.6343,
+        "ece_before": 0.17666,
+        "ece_after": 0.09071
+      }
+    },
+    "resolution_summary": {
+      "held_out_accuracy": 1.0,
+      "held_out_exact_match": 0.125,
+      "null_gate": {
+        "null_temperature": 0.4077,
+        "null_bias": 1e-05,
+        "ece_before": 0.00055,
+        "ece_after": 0.0
+      },
+      "confidence": {
+        "confidence_temperature": 1.24342,
+        "ece_before": 0.21907,
+        "ece_after": 0.22509
+      }
+    },
+    "language_and_sentiment": {
+      "held_out_accuracy": 0.9375,
+      "held_out_exact_match": 0.9375,
+      "confidence": {
+        "confidence_temperature": 1.26608,
+        "ece_before": 0.04472,
+        "ece_after": 0.0416
+      }
+    }
+  },
+  "cases": {
+    "hinglish_escalation_call": {
+      "fresh_6slot_ms": 5869.15,
+      "cached_6slot_ms": 2657.9,
+      "result": {
+        "transcript_id": "hinglish_escalation_call_tf_0",
+        "detected_language": {
+          "value": "hi_latn",
+          "p_null": 0.0,
+          "confidence": 0.9859,
+          "guess": null,
+          "needs_human_review": false,
+          "raw_slot_output": "hi_latn::remained_frustrated"
+        },
+        "intent_hierarchy": {
+          "value": {
+            "intent": "billing_and_payments",
+            "sub_intent": "refund_delayed"
+          },
+          "p_null": 0.0,
+          "confidence": 0.6691,
+          "guess": null,
+          "needs_human_review": true,
+          "raw_slot_output": "billing_and_payments::refund_delayed"
+        },
+        "escalation_reasons": {
+          "value": [
+            {
+              "reason": "agent_policy_or_authority_limit",
+              "turn_id": "T04",
+              "speaker": "AGENT",
+              "evidence_quote": "Hold par rehne ke liye shukriya. Refund gateway par stuck hai aur amount mere L1 manual limit se upar hai."
+            }
+          ],
+          "p_null": 0.0,
+          "confidence": 1.0,
+          "guess": null,
+          "needs_human_review": false,
+          "raw_slot_output": "VAL agent_policy_or_authority_limit@T04"
+        },
+        "hold_reasons": {
+          "value": [
+            {
+              "reason": "crm_or_account_lookup",
+              "turn_id": "T02",
+              "speaker": "AGENT",
+              "evidence_quote": "Main samajh sakta hoon. Kya main aapka order ID check karne ke liye call 1 minute hold par rakh sakta hoon?"
+            }
+          ],
+          "p_null": 0.0,
+          "confidence": 1.0,
+          "guess": null,
+          "needs_human_review": false,
+          "raw_slot_output": "VAL crm_or_account_lookup@T02"
+        },
+        "resolution_status": {
+          "value": "escalated_pending",
+          "p_null": 0.0,
+          "confidence": 0.8484,
+          "guess": null,
+          "needs_human_review": false,
+          "raw_slot_output": "escalated_pending"
+        },
+        "resolution_summary": {
+          "value": "Escalated billing-and-payments (refund-delayed) due to customer-requested-supervisor",
+          "p_null": 0.0,
+          "confidence": 0.6643,
+          "guess": null,
+          "needs_human_review": true,
+          "raw_slot_output": "VAL Escalated billing-and-payments (refund-delayed) due to customer-requested-supervisor"
+        },
+        "sentiment_trajectory": {
+          "value": "remained_frustrated",
+          "p_null": 0.0,
+          "confidence": 0.9859,
+          "guess": null,
+          "needs_human_review": false,
+          "raw_slot_output": "hi_latn::remained_frustrated"
+        },
+        "turn_count": 7,
+        "route_to_human_qa": true,
+        "qa_routing_reasons": [
+          "intent_hierarchy (conf=0.67, p_null=0.00)",
+          "resolution_summary (conf=0.66, p_null=0.00)"
+        ],
+        "latency_ms": 5869.15
+      }
+    },
+    "spanish_filler_borderline_hold": {
+      "fresh_6slot_ms": 3980.88,
+      "cached_6slot_ms": 2321.84,
+      "result": {
+        "transcript_id": "spanish_filler_borderline_hold_tf_1",
+        "detected_language": {
+          "value": "es",
+          "p_null": 0.0,
+          "confidence": 0.9477,
+          "guess": null,
+          "needs_human_review": false,
+          "raw_slot_output": "es::remained_frustrated"
+        },
+        "intent_hierarchy": {
+          "value": {
+            "intent": "billing_and_payments",
+            "sub_intent": "invoice_or_receipt_request"
+          },
+          "p_null": 0.0,
+          "confidence": 0.5836,
+          "guess": null,
+          "needs_human_review": true,
+          "raw_slot_output": "billing_and_payments::invoice_or_receipt_request"
+        },
+        "escalation_reasons": {
+          "value": null,
+          "p_null": 1.0,
+          "confidence": 1.0,
+          "guess": null,
+          "needs_human_review": false,
+          "raw_slot_output": "NULL"
+        },
+        "hold_reasons": {
+          "value": null,
+          "p_null": 1.0,
+          "confidence": 1.0,
+          "guess": null,
+          "needs_human_review": false,
+          "raw_slot_output": "NULL"
+        },
+        "resolution_status": {
+          "value": "partially_resolved",
+          "p_null": 0.0,
+          "confidence": 0.7792,
+          "guess": null,
+          "needs_human_review": false,
+          "raw_slot_output": "partially_resolved"
+        },
+        "resolution_summary": {
+          "value": "Manually applied 20% NAVIDAD20 discount to active renewal invoice",
+          "p_null": 0.0,
+          "confidence": 0.8004,
+          "guess": null,
+          "needs_human_review": false,
+          "raw_slot_output": "VAL Manually applied 20% NAVIDAD20 discount to active renewal invoice"
+        },
+        "sentiment_trajectory": {
+          "value": "remained_frustrated",
+          "p_null": 0.0,
+          "confidence": 0.9477,
+          "guess": null,
+          "needs_human_review": false,
+          "raw_slot_output": "es::remained_frustrated"
+        },
+        "turn_count": 3,
+        "route_to_human_qa": true,
+        "qa_routing_reasons": [
+          "intent_hierarchy (conf=0.58, p_null=0.00)"
+        ],
+        "latency_ms": 3980.88
+      }
+    },
+    "hindi_devanagari_kyc": {
+      "fresh_6slot_ms": 4865.06,
+      "cached_6slot_ms": 2890.7,
+      "result": {
+        "transcript_id": "hindi_devanagari_kyc_tf_2",
+        "detected_language": {
+          "value": "hi",
+          "p_null": 0.0,
+          "confidence": 0.8713,
+          "guess": null,
+          "needs_human_review": false,
+          "raw_slot_output": "hi::remained_frustrated"
+        },
+        "intent_hierarchy": {
+          "value": {
+            "intent": "account_and_kyc",
+            "sub_intent": "kyc_verification_pending"
+          },
+          "p_null": 0.0,
+          "confidence": 0.6621,
+          "guess": null,
+          "needs_human_review": true,
+          "raw_slot_output": "account_and_kyc::kyc_verification_pending"
+        },
+        "escalation_reasons": {
+          "value": null,
+          "p_null": 1.0,
+          "confidence": 1.0,
+          "guess": null,
+          "needs_human_review": false,
+          "raw_slot_output": "NULL"
+        },
+        "hold_reasons": {
+          "value": [
+            {
+              "reason": "crm_or_account_lookup",
+              "turn_id": "T02",
+              "speaker": "AGENT",
+              "evidence_quote": "नमस्ते जी, मैं अभी आपका केवाईसी पोर्टल चेक करता हूँ, कृपया एक मिनट होल्ड पर रहें।"
+            }
+          ],
+          "p_null": 0.0,
+          "confidence": 1.0,
+          "guess": null,
+          "needs_human_review": false,
+          "raw_slot_output": "VAL crm_or_account_lookup@T02"
+        },
+        "resolution_status": {
+          "value": "partially_resolved",
+          "p_null": 0.0,
+          "confidence": 0.7651,
+          "guess": null,
+          "needs_human_review": false,
+          "raw_slot_output": "partially_resolved"
+        },
+        "resolution_summary": {
+          "value": "मध्य-नाम मिलान असफलता के कारण रुका ऑटो-चेक, मैनुअल सत्यापन पूरा",
+          "p_null": 0.0,
+          "confidence": 0.6437,
+          "guess": null,
+          "needs_human_review": true,
+          "raw_slot_output": "VAL मध्य-नाम मिलान असफलता के कारण रुका ऑटो-चेक, मैनुअल सत्यापन पूरा"
+        },
+        "sentiment_trajectory": {
+          "value": "remained_frustrated",
+          "p_null": 0.0,
+          "confidence": 0.8713,
+          "guess": null,
+          "needs_human_review": false,
+          "raw_slot_output": "hi::remained_frustrated"
+        },
+        "turn_count": 4,
+        "route_to_human_qa": true,
+        "qa_routing_reasons": [
+          "intent_hierarchy (conf=0.66, p_null=0.00)",
+          "resolution_summary (conf=0.64, p_null=0.00)"
+        ],
+        "latency_ms": 4865.06
+      }
+    },
+    "english_b2b_outage": {
+      "fresh_6slot_ms": 4492.45,
+      "cached_6slot_ms": 2816.13,
+      "result": {
+        "transcript_id": "english_b2b_outage_tf_3",
+        "detected_language": {
+          "value": "en",
+          "p_null": 0.0,
+          "confidence": 0.9742,
+          "guess": null,
+          "needs_human_review": false,
+          "raw_slot_output": "en::remained_frustrated"
+        },
+        "intent_hierarchy": {
+          "value": {
+            "intent": "technical_support",
+            "sub_intent": "service_outage_or_downtime"
+          },
+          "p_null": 0.0,
+          "confidence": 0.6009,
+          "guess": null,
+          "needs_human_review": true,
+          "raw_slot_output": "technical_support::service_outage_or_downtime"
+        },
+        "escalation_reasons": {
+          "value": [
+            {
+              "reason": "technical_l2_engineering_handoff",
+              "turn_id": "T04",
+              "speaker": "AGENT",
+              "evidence_quote": "Thank you for holding. I confirmed a regional ingress partition and I am escalating and warm-transferring you to L2 SRE now."
+            }
+          ],
+          "p_null": 0.0,
+          "confidence": 1.0,
+          "guess": null,
+          "needs_human_review": false,
+          "raw_slot_output": "VAL technical_l2_engineering_handoff@T04"
+        },
+        "hold_reasons": {
+          "value": [
+            {
+              "reason": "backend_tool_latency_or_outage",
+              "turn_id": "T02",
+              "speaker": "AGENT",
+              "evidence_quote": "Please allow me to place you on hold while our internal telemetry tool loads due to heavy latency."
+            }
+          ],
+          "p_null": 0.0,
+          "confidence": 1.0,
+          "guess": null,
+          "needs_human_review": false,
+          "raw_slot_output": "VAL backend_tool_latency_or_outage@T02"
+        },
+        "resolution_status": {
+          "value": "escalated_pending",
+          "p_null": 0.0,
+          "confidence": 0.8609,
+          "guess": null,
+          "needs_human_review": false,
+          "raw_slot_output": "escalated_pending"
+        },
+        "resolution_summary": {
+          "value": "Escalated general Inquiry (policyOrTermsClarification) due to technicalFaultOrOutage",
+          "p_null": 0.0,
+          "confidence": 0.4497,
+          "guess": null,
+          "needs_human_review": true,
+          "raw_slot_output": "VAL Escalated general Inquiry (policyOrTermsClarification) due to technicalFaultOrOutage"
+        },
+        "sentiment_trajectory": {
+          "value": "remained_frustrated",
+          "p_null": 0.0,
+          "confidence": 0.9742,
+          "guess": null,
+          "needs_human_review": false,
+          "raw_slot_output": "en::remained_frustrated"
+        },
+        "turn_count": 4,
+        "route_to_human_qa": true,
+        "qa_routing_reasons": [
+          "intent_hierarchy (conf=0.60, p_null=0.00)",
+          "resolution_summary (conf=0.45, p_null=0.00)"
+        ],
+        "latency_ms": 4492.45
+      }
+    }
+  }
+}
